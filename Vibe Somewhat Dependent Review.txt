@@ -1,0 +1,98 @@
+# FWEP Critical Review
+
+**Reviewed document:** FWEP Current State (41-page PDF, OCR'd in full), comprising Canonical Governing Specification v1 (governing), Proposed Amendment 01 (proposed), Proposed Amendment 02 (proposed), plus editorial synthesis and test manifest.
+
+**Review status:** Independent critical review. Per FWEP's own discipline, this review is not an adoption record and does not certify anything. Where I assert something without executing evidence, it should be read at claim status "asserted" or "sourced from the reviewed text."
+
+---
+
+## 1. Overall assessment
+
+| Area | Assessment |
+| --- | --- |
+| Governing philosophy | Strong and internally consistent |
+| Status discipline (governing vs proposed) | Exemplary; the hardest part of governance done right |
+| Formal model | Suggestive rather than rigorous; several definitions are not executable as written |
+| Conformance tests 1–40 | Well conceived, but untestable in places and unprioritized |
+| Document integrity | Ironically imperfect: hash formatting, formula corruption, and self-adoption gaps |
+| Practical burden | Heavy; real risk of compliance theater for a small team |
+
+The core achievement is real: adoption / conformance / validation are kept distinct, evidence is never granted authority from identity, and FWEP applies to itself. The core weakness is that the specification's most load-bearing terms ("earned", "material", the declared model $M$) are exactly the ones deferred to unresolved open items. What governs today is a principle plus a skeleton; the enforcement machinery is entirely in unadopted proposals.
+
+---
+
+## 2. Strengths worth preserving
+
+1. **The status discipline.** Every page footer restates that governing and proposed records remain distinct; amendments are reproduced intact with their own SHA-256 references; the test table tags all 40 tests "Not demonstrated in this package." This resists the single most common governance failure: proposals silently hardening into rules.
+2. **The adoption / conformance / validation triad** (Amendment 02, §3). "A specification can be adopted and implemented correctly while still containing a flawed assumption" is the sharpest sentence in the document and should govern all future claims.
+3. **Observation vs evidence separation.** The rule that "not noticed" must not become "not present" absent a defined search, and that attention is provenance because it determines the sample, is a genuinely valuable epistemic control, and rare in evidence-specification practice.
+4. **Nonconformance state separation** (A02, §6): no failure detected ≠ detection not demonstrated ≠ logging incomplete ≠ failure recorded. "A monitoring system must not use its own silence as evidence of success" is the second-sharpest sentence in the document.
+5. **Hash-scope honesty** (A01, gap G). Explicitly bounding what a hash proves, and refusing to relabel internal consistency as independent tamper evidence (A02, §2), matches the VERIFIED ≠ SEALED discipline the team already follows in the persistence workstream.
+6. **Shared-source AI dependence** (test 30). Recognizing that six AI outputs on one source are not six independent observations is ahead of most current practice.
+
+---
+
+## 3. Critical issues
+
+### 3.1 The self-adoption gap (highest severity)
+
+Version 1's controlling status rests on one sentence: "Controlling version confirmed by the user on 2026-12-22." Under FWEP's own proposed standard (A02, §3), an adoption record must retain adopter, authority claim, scope, conditions, dissent, and clock provenance. That record does not exist; "confirmed by the user" is an assertion, not a record. Since Amendment 02 is not adopted, FWEP is currently governed by a version whose adoption would not satisfy FWEP's own (proposed) adoption requirements. This is not fatal, but it is exactly the kind of loop the specification's self-applicability claim ("FWEP itself is subject to FWEP") obliges it to close first. An explicit retroactive adoption record for v1, with scope and reservations, would fix it.
+
+### 3.2 Incomplete lineage at the foundation
+
+The open items concede that the earlier FWEP source text and six refinements are missing, and that the canonical expansion of "FWEP" was never established inside v1. The handoff forbids reconstructing them, which is correct, but the consequence is under-stated: the governing specification is, by its own account, a partial reconstruction. Every downstream decision (including adoption of amendments) is conditional on material whose authority status is "missing." This should be printed at the top of the status table, not left as item 1 of a list of open items, because it is the largest single qualifier on everything else.
+
+### 3.3 "Earned" and "material" are not operationalized
+
+- **Earned authority.** Amendment 01 (gap F and test 28) correctly bans a hidden credibility score, but offers no positive definition. "Earned inside the declared model" is unfalsifiable while $M$ remains a free-form declared object with no required structure. Two implementers can build systems in which institutional identity leaks into weighting through entirely "declared" assumptions, and both would pass test 28. The specification needs at least a negative conformance shape: enumerate the channels (weights, priors, sampling, retrieval ranking, model choice) through which identity could enter, and test each.
+- **Materiality.** "Record where material" appears throughout v1 and A01, and materiality criteria are an unresolved open item. Until adopted, the attention and search-scope requirements are unenforceable: any omission can be classified as immaterial after the fact. This is the single most exploitable gap in the governing text.
+
+### 3.4 Decision separation is governing, but its vocabulary is not
+
+Separation of finding, threshold $\tau$, values $V$, decision maker, and action is a governing invariant (test 16), yet decision-record roles and authorization rules are deferred. As written, an implementation can satisfy test 16 by storing an empty decision record with no authorized roles, because nothing specifies what a valid decision record contains. The governing invariant should either be downgraded to conditional, or a minimal role/authorization schema should be promoted into v1's next version.
+
+### 3.5 Test 7 ("No identity authority") is not executable as specified
+
+You cannot test the absence of an influence without a metric for evidential contribution. The test needs a concrete adversarial fixture: e.g., two evidence nodes identical in content and provenance except for institutional affiliation of the reporter, and a demonstration that the pipeline produces identical inference and identical decision records. As written, test 7 can only be "asserted," not "test-demonstrated," under A02's own claim-status vocabulary.
+
+### 3.6 Dependency-set inference: correctness gap between A01 and A02
+
+A01 §4 requires inference across plausible graph sets and forbids "an arbitrary uncertainty penalty" as a substitute. A02 §7 then concedes that enumeration may be bounded, sampled, pruned, or heuristic. But neither document says what to do when graph-set calculation is genuinely infeasible and an approximation is used: A01's prohibition and A02's disclosure together leave a hole where a conditional result is computed on an unexamined subset that no one knows is representative. The honest fallback (a labeled qualitative dependency-risk statement with declared limits) should be specified rather than left to implementers. Plausibility criteria and pruning rules also remain "model claims," which is right, but with no review requirement they become the new place bias hides.
+
+### 3.7 Clock-skew model is directionally right but formally loose
+
+The interval rule ($a_{max} < b_{min}$ implies definite order) is sound for independent clocks with bounded offsets, but the text never states the independence assumption, and correlated errors (shared NTP source, shared recording device) can violate it. Also, the formula is corrupted in the PDF ("${a_{min}}, a_{max}}$"): braces unbalanced. In a document whose entire subject is record integrity, formula-level corruption in a proposed amendment is worth an errata record, not silent repair, under FWEP's own correction rule.
+
+### 3.8 The 40 tests have no prioritization, fixtures, or cost model
+
+The staged implementation sequence (A01, Stages 1–6) is good architecture, but Stage 6 lumps all 40 tests together, and no test has fixtures, expected outputs, or CI placement. Some tests are cheap and mechanical (1, 3, 4, 26); others are effectively research problems (24, 28, 39). Without a difficulty/priority split there is a real risk the suite exists on paper and the conformance claim collapses into "tests specified," which is precisely the state the document warns against.
+
+### 3.9 Burden and the compliance-theater risk
+
+Full conformance demands run records, model-selection registries, graph coverage manifests, claim-status tables, transformation lineage for every derived record, and nonconformance recursion to three levels. For a small team (which this project is), recording everything can crowd out doing anything, and over-broad logging degrades logging completeness, which then undermines the very inference "absence of log entries ≠ compliance" depends on. The missing piece is a declared, adopted materiality and proportionality policy: which record classes are mandatory, which are on-demand, and what the audit boundary is. A02 acknowledges the audit boundary as a governance decision; it should be made before implementation, not after.
+
+### 3.10 Document-integrity defects in the current-state publication itself
+
+These should be recorded as errata rather than silently fixed, per the correction rule:
+
+- **Split SHA-256 strings.** All three manifest hashes render with an internal space or line break (e.g., v1's hash appears as "...45fc27e6b 6cefd57bcd70fb72"). If this is an artifact of line wrapping, the canonicalization rule for displaying hashes is undeclared, which A02 §2 itself requires (hash algorithm *and canonicalization method*). Verbatim transcription from this PDF cannot currently reproduce the hashes.
+- **Corrupted math.** Page 33 renders $I^{(t)} = f_{\text{left}(E^{(t)}, M, A_{\text{right}}$, garbling the central inference equation; the A02 interval-notation defect above.
+- **Malformed list nesting** on the A02 requirements checklist (double bullets), harmless but inconsistent with the claimed editorial standard.
+- **Preparer provenance.** The handoff was "Prepared by: Allie, Meta AI assistant, Muse Spark 1.3," and the amendments' authorship is not attributed at all. Applying FWEP's own principle to itself: the review lineage (who reviewed what, with what independence) is thinner than the document's authority claims imply. The amendments read like an AI self-review of an AI-prepared handoff; independence of the reviewer is asserted nowhere.
+
+---
+
+## 4. What I would do next (in order)
+
+1. **Issue an errata record** for the PDF defects (hash canonicalization, corrupted formulas), appended, not overwritten.
+2. **Create an explicit adoption record for v1** meeting A02 §3's format, even if A02 is not adopted; adopt the *format* now.
+3. **Resolve materiality criteria and decision-record roles first.** These two open items gate enforceability of more governing requirements than any other unresolved matter.
+4. **Adopt a reduced core.** Stages 1–3 (record integrity, provenance, typed dependencies) deliver most of the epistemic value at a fraction of the cost; defer dependency-set inference and full nonconformance recursion until the materiality policy exists.
+5. **Rewrite tests 7 and 28 as adversarial fixtures** with concrete pass conditions; split the 40 tests into mechanical vs research-grade with a priority tag.
+6. **Decide external anchor custody.** Until a second-environment anchor exists, all tamper evidence is internal, and the team's own hash taxonomy (the VERIFIED_SECOND_ENVIRONMENT path from the persistence workstream) already says what that means: nothing is sealed.
+
+---
+
+## 5. Verdict
+
+FWEP v1 is a philosophically serious and unusually honest specification whose status discipline is better than most production governance documents. Its enforcement layer is not yet real: the load-bearing definitions are unresolved, the tests are unrunnable in places, and the document's own integrity practices have cosmetic-but-symbolic defects. The correct next move is not broader coverage but a small, adopted, testable core with materiality criteria, decision roles, and errata discipline, so that the first conformance claim made about CUP is one the specification's own machinery can actually support.
